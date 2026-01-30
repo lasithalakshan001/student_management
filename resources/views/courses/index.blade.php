@@ -1,67 +1,71 @@
 <!DOCTYPE html>
 <html>
 <head>
-    <title>Course Management</title>
+    <title>Course List</title>
     <style>
-        body { font-family: sans-serif; padding: 20px; }
-        table { width: 100%; border-collapse: collapse; margin-top: 15px; }
-        th, td { border: 1px solid black; padding: 8px; text-align: left; }
-        th { background-color: #f2f2f2; } /* Light gray header */
-        .btn { padding: 5px 10px; text-decoration: none; color: white; border-radius: 3px; font-size: 14px; }
-        .btn-blue { background-color: blue; }
-        .btn-red { background-color: red; border: none; cursor: pointer; }
-        .btn-green { background-color: green; }
+        body { font-family: 'Segoe UI', sans-serif; background-color: #f8f9fa; margin: 0; }
+        .container { width: 90%; max-width: 1000px; margin: 40px auto; background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; border-bottom: 2px solid #f1f1f1; padding-bottom: 15px; }
+        h2 { color: #444; margin: 0; }
+        
+        table { width: 100%; border-collapse: separate; border-spacing: 0; }
+        th { text-align: left; padding: 15px; color: #666; font-size: 14px; border-bottom: 2px solid #008080; }
+        td { padding: 15px; border-bottom: 1px solid #eee; color: #333; }
+        
+        .btn { padding: 6px 15px; border-radius: 4px; text-decoration: none; font-size: 13px; font-weight: 500; border: 1px solid transparent; }
+        .btn-new { background-color: #008080; color: white; }
+        .btn-edit { border-color: #008080; color: #008080; background: white; }
+        .btn-edit:hover { background: #008080; color: white; }
+        .btn-del { border-color: #e74c3c; color: #e74c3c; background: white; cursor: pointer; }
+        .btn-del:hover { background: #e74c3c; color: white; }
     </style>
 </head>
 <body>
     <x-navbar />
+    <div class="container">
+        <div class="header">
+            <h2>Course Directory</h2>
+            <a href="{{ route('courses.create') }}" class="btn btn-new">+ New Entry</a>
+        </div>
 
-    <h2>Course Management System</h2>
-
-    <div style="margin-bottom: 15px;">
-        <form action="{{ route('courses.index') }}" method="GET" style="display: inline;">
-            <input type="text" name="search" placeholder="Search course..." value="{{ request('search') }}" style="padding: 5px;">
-            <button type="submit">Search</button>
+        <form action="{{ route('courses.index') }}" method="GET" style="margin-bottom: 20px; background: #f9f9f9; padding: 10px; border-radius: 5px;">
+            <input type="text" name="search" placeholder="Find by Code or Name..." value="{{ request('search') }}" style="padding: 8px; width: 300px; border: 1px solid #ddd; border-radius: 4px;">
+            <button type="submit" class="btn btn-new" style="border:none; cursor: pointer;">Search</button>
         </form>
 
-        <a href="{{ route('courses.create') }}" class="btn btn-green" style="float: right;">+ Add Course</a>
+        <table>
+            <thead>
+                <tr>
+                    <th>Ref ID</th>
+                    <th>Module Code</th>
+                    <th>Module Name</th>
+                    <th>Credits</th>
+                    <th>Controls</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($courses as $course)
+                <tr>
+                    <td>#{{ $course->id }}</td>
+                    <td style="font-weight: bold; color: #008080;">{{ $course->code }}</td>
+                    <td>{{ $course->name }}</td>
+                    <td>{{ $course->credits }}</td>
+                    <td>
+                        <a href="{{ route('courses.edit', $course->id) }}" class="btn btn-edit">Edit</a>
+                        <form action="{{ route('courses.destroy', $course->id) }}" method="POST" style="display:inline;">
+                            @csrf @method('DELETE')
+                            <button type="submit" class="btn btn-del" onclick="return confirm('Remove this course?')">Remove</button>
+                        </form>
+                    </td>
+                </tr>
+                @empty
+                <tr><td colspan="5" style="padding: 20px; text-align: center; color: #999;">No records found in database.</td></tr>
+                @endforelse
+            </tbody>
+        </table>
+        <br>
+        {{ $courses->links() }}
     </div>
-
-    <table>
-        <thead>
-            <tr>
-                <th>ID</th>
-                <th>Code</th>
-                <th>Course Name</th>
-                <th>Credits</th>
-                <th>Actions</th>
-            </tr>
-        </thead>
-        <tbody>
-            @forelse($courses as $course)
-            <tr>
-                <td>{{ $course->id }}</td>
-                <td>{{ $course->code }}</td>
-                <td>{{ $course->name }}</td>
-                <td>{{ $course->credits }}</td>
-                <td>
-                    <a href="{{ route('courses.edit', $course->id) }}" class="btn btn-blue">Edit</a>
-                    
-                    <form action="{{ route('courses.destroy', $course->id) }}" method="POST" style="display:inline;">
-                        @csrf @method('DELETE')
-                        <button type="submit" class="btn btn-red" onclick="return confirm('Delete this course?')">Delete</button>
-                    </form>
-                </td>
-            </tr>
-            @empty
-            <tr>
-                <td colspan="5" style="text-align: center;">No courses found.</td>
-            </tr>
-            @endforelse
-        </tbody>
-    </table>
-
-    <br>
-    {{ $courses->links() }}
 </body>
 </html>
