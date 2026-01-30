@@ -5,7 +5,7 @@
     <x-navbar />
 
     <div style="width: 80%; margin: auto; padding-top: 50px;">
-        <h1>Student Dashboard</h1>
+        <h1>Dashboard</h1>
         <p>You are logged in!</p>
         
         <div style="margin-top: 20px; padding: 20px; border: 1px solid #ddd;">
